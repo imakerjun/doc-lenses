@@ -1,3 +1,7 @@
+> [!IMPORTANT]
+> 이 저장소는 [learning-templates](https://github.com/imakerjun/learning-templates) 모노레포로 이전되었습니다.
+> 최신 버전: `learning-templates/doc-lenses/`
+
 # 🔍 doc-lenses
 
 문서 하나를 **여러 렌즈**로 변형해 공부하는 노션 스타일 단일 페이지.
