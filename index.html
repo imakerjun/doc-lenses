@@ -49,8 +49,18 @@
     }
     .oneliner .ic { font-size: 17px; flex-shrink: 0; }
 
-    /* lens tabs */
-    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 22px; }
+    /* lens tabs + mode switch */
+    .tabs-row { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 22px; flex-wrap: wrap; }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; min-width: 0; }
+    .mode-switch { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; flex-shrink: 0; }
+    .mode-btn {
+      font-family: inherit; font-size: 12.5px; padding: 7px 13px; background: var(--bg);
+      color: var(--text-light); border: none; cursor: pointer;
+      transition: background .15s ease, color .15s ease;
+    }
+    .mode-btn + .mode-btn { border-left: 1px solid var(--border); }
+    .mode-btn:hover { background: var(--subtle); color: var(--text); }
+    .mode-btn.active { background: var(--text); color: var(--bg); font-weight: 600; }
     .tab {
       font-family: inherit; font-size: 13px; color: var(--text-light); background: var(--bg);
       border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; cursor: pointer;
@@ -66,6 +76,35 @@
     /* prose */
     .prose p { font-size: 15.5px; line-height: 1.72; color: var(--text); margin-bottom: 14px; }
     .prose p:last-child { margin-bottom: 0; }
+    .section-h { font-size: 15.5px; font-weight: 700; margin: 22px 0 8px; letter-spacing: -0.01em; }
+    .prose .section-h:first-child { margin-top: 0; }
+    .lens-intro { margin-bottom: 22px; }
+    .lens-intro p { font-size: 15px; line-height: 1.7; }
+
+    /* etymology */
+    .etym-word { font-size: 30px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 3px; }
+    .etym-read { color: var(--text-light); font-size: 13.5px; margin-bottom: 22px; }
+    .etym-label { font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+      color: var(--accent); margin: 22px 0 10px; }
+    .etym-label:first-of-type { margin-top: 0; }
+    .chain { border: 1px solid var(--border); border-radius: 8px; padding: 6px 16px; background: var(--bg); }
+    .chain-step { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px dashed var(--border); }
+    .chain-step:last-child { border-bottom: none; }
+    .chain-step .arrow { color: var(--text-faint); flex-shrink: 0; width: 14px; text-align: center; font-size: 13px; padding-top: 2px; }
+    .chain-term { font-weight: 600; font-size: 14.5px; }
+    .chain-note { font-size: 13px; color: var(--text-light); margin-top: 2px; line-height: 1.55; }
+    .cousins { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .cousin { border: 1px solid var(--border); border-radius: 7px; padding: 10px 13px; background: var(--bg); font-size: 13px; line-height: 1.5; }
+    .cousin b { font-size: 13.5px; }
+    .cousin .note { color: var(--text-light); margin-top: 2px; }
+    .hypo { display: flex; gap: 10px; background: var(--subtle); border: 1px solid var(--border);
+      border-radius: 8px; padding: 13px 15px; margin-bottom: 9px; font-size: 14px; line-height: 1.62; }
+    .hypo .n { font-weight: 700; color: var(--accent); flex-shrink: 0; }
+    .etym-note { font-size: 13px; color: var(--text-light); margin-top: 16px; line-height: 1.6;
+      padding-top: 14px; border-top: 1px solid var(--border); }
+    .etym-invite { display: flex; gap: 12px; background: var(--new-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px 16px; font-size: 14px; line-height: 1.6; margin-top: 16px; }
+    .etym-invite .ic { flex-shrink: 0; }
 
     /* character */
     .char-name { font-size: 24px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 4px; }
@@ -78,30 +117,76 @@
       margin-top: 20px; background: var(--subtle); border: 1px solid var(--border);
       border-radius: 8px; padding: 15px 16px; font-size: 14px; line-height: 1.62; color: var(--text);
     }
+    .char-story p { font-size: 15px; line-height: 1.82; }
+    .char-story p + p { margin-top: 15px; }
 
-    /* game */
-    .game-class {
-      display: inline-block; font-size: 12.5px; font-weight: 600; color: var(--accent);
-      background: var(--new-bg); border-radius: 6px; padding: 5px 11px; margin-bottom: 22px;
+    /* game — 노션 페이지 안에 박힌 '게임 화면' 패널 (테마와 무관하게 다크) */
+    .game-screen {
+      background: linear-gradient(165deg, #1a2130, #131824);
+      border: 1px solid #2c3a52; border-radius: 14px; padding: 22px 22px 20px;
+      color: #dde6f5; box-shadow: inset 0 0 50px rgba(80, 140, 255, 0.05), 0 6px 20px rgba(0, 0, 0, 0.25);
     }
-    .skill { margin-bottom: 16px; }
-    .skill-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
-    .skill-name { font-size: 14.5px; font-weight: 600; }
-    .skill-lv { display: flex; gap: 3px; }
-    .pip { width: 9px; height: 9px; border-radius: 50%; background: var(--border-strong); }
-    .pip.on { background: var(--accent); }
-    .skill-desc { font-size: 13px; color: var(--text-light); line-height: 1.5; }
-    .stat-block { margin-top: 22px; display: grid; gap: 10px; }
-    .stat-row {
-      display: flex; gap: 10px; background: var(--subtle); border: 1px solid var(--border);
-      border-radius: 8px; padding: 13px 15px; font-size: 14px; line-height: 1.55;
+    .gs-top { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+    .gs-emblem {
+      width: 52px; height: 52px; border-radius: 12px; flex-shrink: 0;
+      background: radial-gradient(circle at 30% 28%, #3b5e96, #1b2640);
+      border: 1px solid #3d537c; display: flex; align-items: center; justify-content: center; font-size: 26px;
     }
-    .stat-row .k { font-weight: 700; flex-shrink: 0; }
-    .stat-row.passive .k { color: var(--up); }
-    .stat-row.weakness { background: var(--faded-bg); }
-    .stat-row.weakness .k { color: var(--faded); }
-    .stat-row.ultimate { background: var(--new-bg); }
-    .stat-row.ultimate .k { color: var(--accent); }
+    .gs-id .gs-badge { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; color: #6fa8ff; text-transform: uppercase; }
+    .gs-id .gs-class { font-size: 17px; font-weight: 700; margin-top: 2px; letter-spacing: -0.01em; }
+    .gs-skill { margin-bottom: 13px; }
+    .gs-skill-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 13.5px; }
+    .gs-skill-head .nm { font-weight: 600; color: #e7eefc; }
+    .gs-skill-head .lv { font-size: 11px; color: #6fa8ff; font-weight: 700; letter-spacing: 0.06em; }
+    .gs-bar { height: 8px; background: #232c40; border-radius: 4px; overflow: hidden; margin-top: 6px; }
+    .gs-fill { height: 100%; width: 0; border-radius: 4px;
+      background: linear-gradient(90deg, #4a7fd6, #7db1ff);
+      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+    .gs-desc { font-size: 12px; color: #8fa3c4; margin-top: 5px; line-height: 1.5; }
+    .gs-rows { margin-top: 18px; display: grid; gap: 8px; }
+    .gs-row { display: flex; gap: 10px; background: rgba(255, 255, 255, 0.03);
+      border: 1px solid #2c3a52; border-radius: 8px; padding: 11px 13px;
+      font-size: 13px; line-height: 1.55; color: #c6d2e8; }
+    .gs-row .k { font-weight: 700; flex-shrink: 0; }
+    .gs-row.passive .k { color: #7dd3a8; }
+    .gs-row.weakness { border-color: #5a3a42; }
+    .gs-row.weakness .k { color: #ff8f8a; }
+    .gs-row.ultimate { border-color: #38507f; }
+    .gs-row.ultimate .k { color: #8fbcff; }
+
+    /* mini game — 핸들러 시뮬레이터 */
+    .sim { margin-top: 14px; background: #10151f; border: 1px solid #2c3a52; border-radius: 14px;
+      padding: 20px 22px; color: #dde6f5; }
+    .sim-badge { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; color: #7dd3a8; text-transform: uppercase; margin-bottom: 7px; }
+    .sim-title { font-size: 16px; font-weight: 700; margin-bottom: 5px; }
+    .sim-intro { font-size: 13px; color: #9fb0cc; line-height: 1.62; margin-bottom: 15px; }
+    .sim-progress { height: 8px; background: #232c40; border-radius: 4px; overflow: hidden; margin-bottom: 16px; }
+    .sim-progress .sp-fill { height: 100%; width: 0; background: linear-gradient(90deg, #3f8f6a, #5cab85); transition: width 0.5s ease; }
+    .sim-day { display: inline-block; font-size: 11px; font-weight: 700; color: #6fa8ff; background: #1a2840;
+      border: 1px solid #2c4068; border-radius: 5px; padding: 3px 10px; margin-bottom: 11px; }
+    .sim-situation { font-size: 14px; line-height: 1.68; margin-bottom: 14px; color: #e7eefc; }
+    .sim-choices { display: grid; gap: 8px; }
+    .sim-choice { text-align: left; font-family: inherit; font-size: 13.5px; color: #dde6f5;
+      background: #1a2233; border: 1px solid #324362; border-radius: 8px; padding: 11px 14px;
+      cursor: pointer; line-height: 1.5; transition: background 0.15s ease, border-color 0.15s ease; }
+    .sim-choice:hover:not(:disabled) { background: #202b42; border-color: #456194; }
+    .sim-choice:disabled { cursor: default; }
+    .sim-choice.ok { background: #15291f; border-color: #3f8f6a; color: #9fdcbb; font-weight: 600; }
+    .sim-choice.bad { background: #2b181a; border-color: #8f4a45; color: #ffb3ad; }
+    .sim-feedback { margin-top: 13px; font-size: 13px; line-height: 1.66;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid #2c3a52; border-radius: 8px;
+      padding: 12px 14px; color: #c6d2e8; }
+    .sim-feedback .pat { color: #6fa8ff; font-weight: 600; }
+    .sim-next { margin-top: 13px; font-family: inherit; font-size: 13px; font-weight: 700; color: #0d1117;
+      background: #7db1ff; border: none; border-radius: 7px; padding: 9px 20px; cursor: pointer;
+      transition: transform 0.1s ease; }
+    .sim-next:hover { transform: translateY(-1px); }
+    .sim-score { font-size: 21px; font-weight: 700; margin-bottom: 4px; }
+    .sim-score .ok { color: #7dd3a8; }
+    .sim-recap-title { font-size: 12px; font-weight: 700; color: #9fb0cc; margin: 14px 0 8px; }
+    .sim-recap { display: grid; gap: 7px; }
+    .sim-recap .r { font-size: 12.5px; color: #c6d2e8; line-height: 1.55; display: flex; gap: 8px; }
+    .sim-recap .r .d { color: #6fa8ff; font-weight: 700; flex-shrink: 0; }
 
     /* faq */
     .qa { padding: 16px 0; border-bottom: 1px solid var(--border); }
@@ -132,6 +217,30 @@
     .quiz-explain .lbl { font-weight: 700; color: var(--accent); margin-right: 5px; }
     .quiz-hint { font-size: 13px; color: var(--text-faint); margin-bottom: 18px; }
 
+    /* markdown 원문 */
+    .md-doc h2 { font-size: 21px; font-weight: 700; margin: 30px 0 10px; letter-spacing: -0.01em; }
+    .md-doc h2:first-child { margin-top: 0; }
+    .md-doc h3 { font-size: 17px; font-weight: 700; margin: 26px 0 8px; letter-spacing: -0.01em; }
+    .md-doc h4 { font-size: 15px; font-weight: 700; margin: 18px 0 6px; }
+    .md-doc p { font-size: 15px; line-height: 1.75; margin-bottom: 12px; color: var(--text); }
+    .md-doc ul { margin: 0 0 14px; padding: 0; list-style: none; display: grid; gap: 7px; }
+    .md-doc li { font-size: 14.5px; line-height: 1.68; padding-left: 18px; position: relative; }
+    .md-doc li::before { content: "•"; position: absolute; left: 4px; color: var(--text-faint); }
+    .md-doc blockquote { background: var(--subtle); border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px 16px; margin: 0 0 14px; }
+    .md-doc blockquote p { font-size: 13.5px; color: var(--text-light); margin-bottom: 8px; }
+    .md-doc blockquote p:last-child { margin-bottom: 0; }
+    .md-doc pre { background: var(--subtle); border: 1px solid var(--border); border-radius: 8px;
+      padding: 14px 16px; overflow-x: auto; margin: 0 0 14px; }
+    .md-doc pre code { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 12.5px; line-height: 1.62; color: var(--text); background: none; border: none; padding: 0; white-space: pre; }
+    .md-doc code { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.86em; background: var(--subtle); border: 1px solid var(--border); border-radius: 4px;
+      padding: 1px 5px; color: var(--faded); }
+    .md-doc a { color: var(--accent); text-decoration: none; }
+    .md-doc a:hover { text-decoration: underline; }
+    .md-doc hr { border: none; height: 1px; background: var(--border); margin: 24px 0; }
+
     /* theme toggle */
     .theme-toggle {
       position: fixed; top: 18px; right: 18px; z-index: 50; width: 38px; height: 38px; border-radius: 9px;
@@ -150,6 +259,7 @@
     @media (max-width: 720px) {
       .page { padding: 40px 22px 80px; }
       h1.title { font-size: 27px; }
+      .cousins { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -160,42 +270,175 @@
   <script>
     function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 
+    function paras(t) {
+      return (t || "").split("\n\n").map((p) => "<p>" + esc(p).replace(/\n/g, "<br/>") + "</p>").join("");
+    }
+
     function proseHtml(l) {
-      const parts = (l.body || "").split("\n\n").map((p) => "<p>" + esc(p).replace(/\n/g, "<br/>") + "</p>").join("");
-      return '<div class="prose">' + parts + "</div>";
+      let html = l.body ? paras(l.body) : "";
+      if (l.sections) {
+        html += l.sections
+          .map((s) => '<div class="section-h">' + esc(s.h) + "</div>" + paras(s.body))
+          .join("");
+      }
+      return '<div class="prose">' + html + "</div>";
     }
 
     function characterHtml(l) {
-      const ab = (l.abilities || []).map((a) => '<div class="ability"><span class="dot">◆</span><span>' + esc(a) + "</span></div>").join("");
+      const ab = (l.abilities || [])
+        .map((a) => {
+          if (typeof a === "string") return '<div class="ability"><span class="dot">◆</span><span>' + esc(a) + "</span></div>";
+          return '<div class="ability"><span class="dot">◆</span><span><b>' + esc(a.name) + "</b>" + (a.desc ? " — " + esc(a.desc) : "") + "</span></div>";
+        })
+        .join("");
+      const story = l.story
+        ? '<div class="char-section-label">' + esc(l.story_title || "단편") + "</div>" +
+          '<div class="prose char-story">' + paras(l.story) + "</div>"
+        : "";
       return (
         '<div class="char-name">' + esc(l.name || "") + "</div>" +
         '<div class="char-identity">' + esc(l.identity || "") + "</div>" +
-        '<div class="char-section-label">능력</div>' + ab +
+        (ab ? '<div class="char-section-label">능력</div>' + ab : "") +
+        story +
         (l.arc ? '<div class="char-arc"><b>서사 ·</b> ' + esc(l.arc) + "</div>" : "")
+      );
+    }
+
+    function etymHtml(l) {
+      const chain = (l.chain || [])
+        .map((c, i) =>
+          '<div class="chain-step"><span class="arrow">' + (i === 0 ? "●" : "↓") + '</span><div>' +
+          '<div class="chain-term">' + esc(c.term) + "</div>" +
+          (c.note ? '<div class="chain-note">' + esc(c.note) + "</div>" : "") +
+          "</div></div>"
+        )
+        .join("");
+      const cousins = (l.cousins || [])
+        .map((c) => '<div class="cousin"><b>' + esc(c.word) + '</b><div class="note">' + esc(c.note || "") + "</div></div>")
+        .join("");
+      const hypos = (l.hypotheses || [])
+        .map((h, i) => '<div class="hypo"><span class="n">가설 ' + (i + 1) + "</span><span>" + esc(h) + "</span></div>")
+        .join("");
+      return (
+        '<div class="etym-word">' + esc(l.word || "") + "</div>" +
+        (l.read ? '<div class="etym-read">' + esc(l.read) + "</div>" : "") +
+        (l.intro ? '<div class="prose lens-intro">' + paras(l.intro) + "</div>" : "") +
+        '<div class="etym-label">뿌리 사슬 — 아래로 갈수록 오래된 뿌리</div>' +
+        '<div class="chain">' + chain + "</div>" +
+        (cousins ? '<div class="etym-label">같은 뿌리의 친척 단어</div><div class="cousins">' + cousins + "</div>" : "") +
+        (hypos ? '<div class="etym-label">왜 이 이름일까 — 가추(추측)</div>' + hypos : "") +
+        (l.note ? '<div class="etym-note">' + esc(l.note) + "</div>" : "") +
+        (l.invite ? '<div class="etym-invite"><span class="ic">✍️</span><div>' + esc(l.invite) + "</div></div>" : "")
       );
     }
 
     function gameHtml(l) {
       const skills = (l.skills || [])
         .map((s) => {
-          const pips = Array.from({ length: 5 }, (_, i) => '<span class="pip' + (i < s.level ? " on" : "") + '"></span>').join("");
+          const w = Math.max(0, Math.min(5, s.level || 0)) * 20;
           return (
-            '<div class="skill"><div class="skill-head">' +
-            '<span class="skill-name">' + esc(s.name) + "</span>" +
-            '<span class="skill-lv">' + pips + "</span></div>" +
-            '<div class="skill-desc">' + esc(s.desc || "") + "</div></div>"
+            '<div class="gs-skill"><div class="gs-skill-head">' +
+            '<span class="nm">' + esc(s.name) + "</span>" +
+            '<span class="lv">LV.' + (s.level || 0) + "</span></div>" +
+            '<div class="gs-bar"><div class="gs-fill" data-w="' + w + '"></div></div>' +
+            (s.desc ? '<div class="gs-desc">' + esc(s.desc) + "</div>" : "") +
+            "</div>"
           );
         })
         .join("");
       const rows =
-        (l.passive ? '<div class="stat-row passive"><span class="k">패시브</span><span>' + esc(l.passive) + "</span></div>" : "") +
-        (l.weakness ? '<div class="stat-row weakness"><span class="k">약점</span><span>' + esc(l.weakness) + "</span></div>" : "") +
-        (l.ultimate ? '<div class="stat-row ultimate"><span class="k">궁극기</span><span>' + esc(l.ultimate) + "</span></div>" : "");
+        (l.passive ? '<div class="gs-row passive"><span class="k">패시브</span><span>' + esc(l.passive) + "</span></div>" : "") +
+        (l.weakness ? '<div class="gs-row weakness"><span class="k">약점</span><span>' + esc(l.weakness) + "</span></div>" : "") +
+        (l.ultimate ? '<div class="gs-row ultimate"><span class="k">궁극기</span><span>' + esc(l.ultimate) + "</span></div>" : "") +
+        (l.notes || []).map((n) => '<div class="gs-row"><span class="k">' + esc(n.k) + "</span><span>" + esc(n.v) + "</span></div>").join("");
       return (
-        (l.class ? '<div class="game-class">' + esc(l.class) + "</div>" : "") +
+        '<div class="game-screen">' +
+        '<div class="gs-top"><div class="gs-emblem">🎮</div><div class="gs-id">' +
+        '<div class="gs-badge">Character</div>' +
+        '<div class="gs-class">' + esc(l.class || "") + "</div>" +
+        "</div></div>" +
         skills +
-        '<div class="stat-block">' + rows + "</div>"
+        '<div class="gs-rows">' + rows + "</div>" +
+        "</div>" +
+        (l.sim ? '<div class="sim" id="sim"></div>' : "")
       );
+    }
+
+    function gsFills() {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          document.querySelectorAll(".gs-fill").forEach((el) => { el.style.width = el.dataset.w + "%"; });
+        });
+      });
+    }
+
+    // ── 미니 게임: 핸들러 시뮬레이터 ──
+    function wireSim(sim) {
+      const root = document.getElementById("sim");
+      if (!root || !sim || !sim.events || !sim.events.length) return;
+      const total = sim.events.length;
+      let i = 0, score = 0;
+
+      function header(pct) {
+        return (
+          '<div class="sim-badge">▶ Mini Game</div>' +
+          '<div class="sim-title">' + esc(sim.title || "핸들러 시뮬레이터") + "</div>" +
+          '<div class="sim-intro">' + esc(sim.intro || "") + "</div>" +
+          '<div class="sim-progress"><div class="sp-fill" style="width:' + pct + '%"></div></div>'
+        );
+      }
+
+      function eventView() {
+        const ev = sim.events[i];
+        const pct = Math.round((i / total) * 100);
+        root.innerHTML =
+          header(pct) +
+          '<div class="sim-day">' + esc(ev.day || "DAY " + (i + 1)) + "</div>" +
+          '<div class="sim-situation">' + esc(ev.situation) + "</div>" +
+          '<div class="sim-choices">' +
+          ev.choices.map((c, ci) => '<button class="sim-choice" data-ci="' + ci + '">' + esc(c.t) + "</button>").join("") +
+          "</div>" +
+          '<div id="simFb"></div>';
+        root.querySelectorAll(".sim-choice").forEach((b) => {
+          b.addEventListener("click", () => {
+            const ci = +b.dataset.ci;
+            const chosen = ev.choices[ci];
+            if (chosen.ok) score++;
+            root.querySelectorAll(".sim-choice").forEach((x) => {
+              x.disabled = true;
+              const xc = ev.choices[+x.dataset.ci];
+              if (xc.ok) x.classList.add("ok");
+              else if (+x.dataset.ci === ci) x.classList.add("bad");
+            });
+            document.getElementById("simFb").innerHTML =
+              '<div class="sim-feedback">' + esc(chosen.fx || "") +
+              (ev.pattern ? '<br/><span class="pat">📖 ' + esc(ev.pattern) + "</span>" : "") +
+              "</div>" +
+              '<button class="sim-next" id="simNext">' + (i + 1 < total ? "다음 ▶" : "결과 보기") + "</button>";
+            document.getElementById("simNext").addEventListener("click", () => {
+              i++;
+              if (i < total) eventView();
+              else endView();
+            });
+          });
+        });
+      }
+
+      function endView() {
+        const recap = sim.events
+          .map((ev) => '<div class="r"><span class="d">' + esc(ev.day || "") + "</span><span>" + esc(ev.pattern || "") + "</span></div>")
+          .join("");
+        root.innerHTML =
+          header(100) +
+          '<div class="sim-score"><span class="' + (score === total ? "ok" : "") + '">' + score + "</span> / " + total + " 정확한 지휘</div>" +
+          '<div class="sim-intro">' + (score === total ? "완벽한 지휘. 문서의 프롬프트 패턴을 전부 손에 넣었다." : "빗나간 한마디가 어디였는지 위에서 확인하고, 다시 지휘해보자.") + "</div>" +
+          '<div class="sim-recap-title">정답의 한마디 — 문서 패턴 정리</div>' +
+          '<div class="sim-recap">' + recap + "</div>" +
+          '<button class="sim-next" id="simRestart" style="margin-top:14px">다시 하기</button>';
+        document.getElementById("simRestart").addEventListener("click", () => { i = 0; score = 0; eventView(); });
+      }
+
+      eventView();
     }
 
     function faqHtml(l) {
@@ -222,14 +465,72 @@
       return '<div class="quiz-hint">먼저 답을 고른 뒤 정답을 확인하세요. 맞히려 애쓰는 그 순간이 학습입니다.</div>' + items;
     }
 
-    function renderLens(l) {
-      switch (l.kind) {
-        case "character": return characterHtml(l);
-        case "game": return gameHtml(l);
-        case "faq": return faqHtml(l);
-        case "quiz": return quizHtml(l);
-        default: return proseHtml(l);
+    // ── 내장 마크다운 파서 (외부 라이브러리 없음) ──
+    function mdInline(t) {
+      t = esc(t);
+      t = t.replace(/`([^`]+)`/g, "<code>$1</code>");
+      t = t.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+      t = t.replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+      return t;
+    }
+
+    function mdToHtml(src) {
+      const lines = src.replace(/\r\n/g, "\n").split("\n");
+      const out = [];
+      let inCode = false, codeLines = [], para = [], listItems = [], quoteLines = [];
+      const flushPara = () => { if (para.length) { out.push("<p>" + mdInline(para.join(" ")) + "</p>"); para = []; } };
+      const flushList = () => { if (listItems.length) { out.push("<ul>" + listItems.map((t) => "<li>" + mdInline(t) + "</li>").join("") + "</ul>"); listItems = []; } };
+      const flushQuote = () => { if (quoteLines.length) { out.push("<blockquote>" + quoteLines.map((t) => "<p>" + mdInline(t) + "</p>").join("") + "</blockquote>"); quoteLines = []; } };
+      const flushAll = () => { flushPara(); flushList(); flushQuote(); };
+      for (const ln of lines) {
+        if (ln.trimStart().startsWith("```")) {
+          if (inCode) { out.push("<pre><code>" + esc(codeLines.join("\n")) + "</code></pre>"); codeLines = []; inCode = false; }
+          else { flushAll(); inCode = true; }
+          continue;
+        }
+        if (inCode) { codeLines.push(ln); continue; }
+        const t = ln.trim();
+        if (!t) { flushAll(); continue; }
+        let m;
+        if ((m = t.match(/^(#{1,3})\s+(.*)$/))) { flushAll(); const lv = m[1].length + 1; out.push("<h" + lv + ">" + mdInline(m[2]) + "</h" + lv + ">"); continue; }
+        if (t.startsWith("> ")) { flushPara(); flushList(); quoteLines.push(t.slice(2)); continue; }
+        if (t === ">") { quoteLines.push(""); continue; }
+        if (/^[-*]\s+/.test(t)) { flushPara(); flushQuote(); listItems.push(t.replace(/^[-*]\s+/, "")); continue; }
+        if (/^-{3,}$/.test(t)) { flushAll(); out.push("<hr/>"); continue; }
+        flushQuote(); flushList(); para.push(t);
       }
+      if (inCode) out.push("<pre><code>" + esc(codeLines.join("\n")) + "</code></pre>");
+      flushAll();
+      return out.join("");
+    }
+
+    function markdownHtml(l) {
+      if (l.md) return '<div class="md-doc">' + mdToHtml(l.md) + "</div>";
+      return '<div class="md-doc" id="mdDoc"><p style="color:var(--text-faint)">원문을 불러오는 중…</p></div>';
+    }
+
+    function renderLens(l) {
+      // intro: 구조물 앞에 붙는 도입 설명 단락(선택). etym은 단어 헤더 아래 자체 렌더.
+      const intro = l.intro && l.kind !== "etym" ? '<div class="prose lens-intro">' + paras(l.intro) + "</div>" : "";
+      let inner;
+      switch (l.kind) {
+        case "etym": inner = etymHtml(l); break;
+        case "character": inner = characterHtml(l); break;
+        case "game": inner = gameHtml(l); break;
+        case "faq": inner = faqHtml(l); break;
+        case "quiz": inner = quizHtml(l); break;
+        case "markdown": inner = markdownHtml(l); break;
+        default: inner = proseHtml(l);
+      }
+      return intro + inner;
+    }
+
+    // 요약(brief) / 자세히(detail) — 렌즈마다 두 벌의 콘텐츠
+    // sim(미니게임)은 렌즈 레벨 공통(모드 무관)
+    let mode = "brief";
+    function contentOf(l) {
+      const c = mode === "detail" && l.detail ? l.detail : l.brief || l;
+      return Object.assign({ kind: l.kind, sim: l.sim }, c);
     }
 
     function wireQuiz(lens) {
@@ -264,18 +565,39 @@
         '<h1 class="title">' + esc(m.title || "문서 렌즈") + "</h1>" +
         '<div class="src">' + (m.source_url ? '원문: <a href="' + esc(m.source_url) + '" target="_blank" rel="noopener">' + esc(m.source_url) + "</a>" : "") + (m.fetched_at ? " · " + esc(m.fetched_at) : "") + "</div>" +
         (m.one_liner ? '<div class="oneliner"><span class="ic">📌</span><div>' + esc(m.one_liner) + "</div></div>" : "") +
-        '<div class="tabs">' + tabs + "</div>" +
+        '<div class="tabs-row"><div class="tabs">' + tabs + "</div>" +
+        '<div class="mode-switch">' +
+        '<button class="mode-btn active" data-mode="brief">요약</button>' +
+        '<button class="mode-btn" data-mode="detail">자세히</button>' +
+        "</div></div>" +
         '<div class="lens-body" id="lensBody"></div>' +
         '<div class="footer"><span>같은 문서, 여러 렌즈로 읽기</span><span>doc-lenses · 단일 HTML 템플릿</span></div>';
 
       const body = document.getElementById("lensBody");
+      let cur = 0;
       function show(i) {
+        cur = i;
         const l = lenses[i];
-        body.innerHTML = renderLens(l);
+        const c = contentOf(l);
+        body.innerHTML = renderLens(c);
         document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", +t.dataset.i === i));
-        if (l.kind === "quiz") wireQuiz(l);
+        if (l.kind === "quiz") wireQuiz(c);
+        if (l.kind === "game") { gsFills(); if (c.sim) wireSim(c.sim); }
+        if (l.kind === "markdown" && !c.md && c.file) {
+          fetch(c.file, { cache: "no-store" })
+            .then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.status))))
+            .then((t) => { const el = document.getElementById("mdDoc"); if (el) el.innerHTML = mdToHtml(t); })
+            .catch(() => { const el = document.getElementById("mdDoc"); if (el) el.innerHTML = '<p style="color:var(--faded)">원문 파일을 불러오지 못했습니다: ' + esc(c.file) + "</p>"; });
+        }
       }
       document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => show(+t.dataset.i)));
+      document.querySelectorAll(".mode-btn").forEach((b) =>
+        b.addEventListener("click", () => {
+          mode = b.dataset.mode;
+          document.querySelectorAll(".mode-btn").forEach((x) => x.classList.toggle("active", x === b));
+          show(cur);
+        })
+      );
       show(0);
     }
 
