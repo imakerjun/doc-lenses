@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>문서 렌즈 — Doc Lenses</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --bg: #ffffff; --text: #37352f; --text-light: #787774; --text-faint: #9b9a97;
+      --border: #e9e9e7; --border-strong: #d3d2ce; --subtle: #f7f7f5; --hover: #efeeec;
+      --accent: #2383e2; --up: #448361; --up-bg: #ddedea; --down: #d9730d; --down-bg: #faebdd;
+      --faded: #c4554d; --faded-bg: #fbeae8; --new: #2383e2; --new-bg: #ddebf1;
+      --radius: 6px; --shadow: 0 1px 2px rgba(15,15,15,.05), 0 2px 8px rgba(15,15,15,.04);
+      --font: "Pretendard Variable", Pretendard, ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Apple SD Gothic Neo", sans-serif;
+      color-scheme: light dark;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg:#191919; --text:#e6e6e4; --text-light:#9b9a97; --text-faint:#6c6b67;
+        --border:#2e2e2c; --border-strong:#474743; --subtle:#222220; --hover:#2a2a28;
+        --accent:#5ba3e6; --up:#5cab85; --up-bg:#1e2b25; --down:#dc9145; --down-bg:#2d2417;
+        --faded:#e16860; --faded-bg:#2e1d1c; --new:#5ba3e6; --new-bg:#1a2733;
+        --shadow:0 1px 2px rgba(0,0,0,.4), 0 2px 10px rgba(0,0,0,.3);
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg:#191919; --text:#e6e6e4; --text-light:#9b9a97; --text-faint:#6c6b67;
+      --border:#2e2e2c; --border-strong:#474743; --subtle:#222220; --hover:#2a2a28;
+      --accent:#5ba3e6; --up:#5cab85; --up-bg:#1e2b25; --down:#dc9145; --down-bg:#2d2417;
+      --faded:#e16860; --faded-bg:#2e1d1c; --new:#5ba3e6; --new-bg:#1a2733;
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 2px 10px rgba(0,0,0,.3);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+    body { font-family: var(--font); color: var(--text); background: var(--bg); line-height: 1.5;
+      display: flex; justify-content: center; min-height: 100vh; }
+    .page { width: 100%; max-width: 820px; margin: 0 auto; padding: 60px 56px 120px; }
+
+    .doc-icon { font-size: 52px; line-height: 1; display: block; margin-bottom: 16px; }
+    h1.title { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 10px; }
+    .src { font-size: 13px; color: var(--text-light); margin-bottom: 18px; }
+    .src a { color: var(--accent); text-decoration: none; }
+    .src a:hover { text-decoration: underline; }
+    .oneliner {
+      display: flex; gap: 12px; background: var(--subtle); border: 1px solid var(--border);
+      border-radius: 8px; padding: 16px 16px; font-size: 14.5px; line-height: 1.6; margin-bottom: 30px;
+    }
+    .oneliner .ic { font-size: 17px; flex-shrink: 0; }
+
+    /* lens tabs */
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 22px; }
+    .tab {
+      font-family: inherit; font-size: 13px; color: var(--text-light); background: var(--bg);
+      border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: background .15s ease, color .15s ease, border-color .15s ease;
+    }
+    .tab:hover { background: var(--subtle); color: var(--text); }
+    .tab.active { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+
+    .lens-body { animation: fade .35s ease; }
+    @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    /* prose */
+    .prose p { font-size: 15.5px; line-height: 1.72; color: var(--text); margin-bottom: 14px; }
+    .prose p:last-child { margin-bottom: 0; }
+
+    /* character */
+    .char-name { font-size: 24px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 4px; }
+    .char-identity { font-size: 14.5px; color: var(--text-light); margin-bottom: 20px; }
+    .char-section-label { font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 10px; }
+    .ability { display: flex; gap: 10px; font-size: 14.5px; line-height: 1.55; margin-bottom: 9px; }
+    .ability .dot { color: var(--accent); flex-shrink: 0; }
+    .char-arc {
+      margin-top: 20px; background: var(--subtle); border: 1px solid var(--border);
+      border-radius: 8px; padding: 15px 16px; font-size: 14px; line-height: 1.62; color: var(--text);
+    }
+
+    /* game */
+    .game-class {
+      display: inline-block; font-size: 12.5px; font-weight: 600; color: var(--accent);
+      background: var(--new-bg); border-radius: 6px; padding: 5px 11px; margin-bottom: 22px;
+    }
+    .skill { margin-bottom: 16px; }
+    .skill-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+    .skill-name { font-size: 14.5px; font-weight: 600; }
+    .skill-lv { display: flex; gap: 3px; }
+    .pip { width: 9px; height: 9px; border-radius: 50%; background: var(--border-strong); }
+    .pip.on { background: var(--accent); }
+    .skill-desc { font-size: 13px; color: var(--text-light); line-height: 1.5; }
+    .stat-block { margin-top: 22px; display: grid; gap: 10px; }
+    .stat-row {
+      display: flex; gap: 10px; background: var(--subtle); border: 1px solid var(--border);
+      border-radius: 8px; padding: 13px 15px; font-size: 14px; line-height: 1.55;
+    }
+    .stat-row .k { font-weight: 700; flex-shrink: 0; }
+    .stat-row.passive .k { color: var(--up); }
+    .stat-row.weakness { background: var(--faded-bg); }
+    .stat-row.weakness .k { color: var(--faded); }
+    .stat-row.ultimate { background: var(--new-bg); }
+    .stat-row.ultimate .k { color: var(--accent); }
+
+    /* faq */
+    .qa { padding: 16px 0; border-bottom: 1px solid var(--border); }
+    .qa:first-child { padding-top: 0; }
+    .qa:last-child { border-bottom: none; padding-bottom: 0; }
+    .qa-q { font-size: 15px; font-weight: 600; margin-bottom: 8px; display: flex; gap: 8px; }
+    .qa-q .mark { color: var(--accent); flex-shrink: 0; }
+    .qa-a { font-size: 14px; line-height: 1.65; color: var(--text-light); padding-left: 22px; }
+
+    /* quiz */
+    .quiz-item { margin-bottom: 26px; }
+    .quiz-q { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+    .quiz-q .n { color: var(--text-faint); margin-right: 6px; }
+    .quiz-opts { display: grid; gap: 7px; }
+    .qopt {
+      font-family: inherit; text-align: left; font-size: 14px; color: var(--text); background: var(--bg);
+      border: 1px solid var(--border); border-radius: 7px; padding: 11px 14px; cursor: pointer;
+      transition: background .14s ease, border-color .14s ease, color .14s ease; line-height: 1.45;
+    }
+    .qopt:hover:not(:disabled) { background: var(--hover); border-color: var(--border-strong); }
+    .qopt:disabled { cursor: default; }
+    .qopt.correct { background: var(--up-bg); border-color: var(--up); color: var(--up); font-weight: 600; }
+    .qopt.wrong { background: var(--faded-bg); border-color: var(--faded); color: var(--faded); }
+    .quiz-explain {
+      margin-top: 10px; font-size: 13.5px; line-height: 1.6; color: var(--text);
+      background: var(--subtle); border: 1px solid var(--border); border-radius: 7px; padding: 11px 14px;
+    }
+    .quiz-explain .lbl { font-weight: 700; color: var(--accent); margin-right: 5px; }
+    .quiz-hint { font-size: 13px; color: var(--text-faint); margin-bottom: 18px; }
+
+    /* theme toggle */
+    .theme-toggle {
+      position: fixed; top: 18px; right: 18px; z-index: 50; width: 38px; height: 38px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow);
+      transition: background .15s ease, border-color .15s ease;
+    }
+    .theme-toggle:hover { background: var(--subtle); border-color: var(--border-strong); }
+
+    .footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border);
+      font-size: 12.5px; color: var(--text-faint); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+    .error { margin: 80px auto; max-width: 520px; text-align: center; color: var(--text-light); }
+    .error code { background: var(--subtle); border: 1px solid var(--border); border-radius: 4px; padding: 2px 7px; font-size: 13px; color: var(--text); }
+
+    @media (max-width: 720px) {
+      .page { padding: 40px 22px 80px; }
+      h1.title { font-size: 27px; }
+    }
+  </style>
+</head>
+<body>
+  <button class="theme-toggle" id="themeToggle" aria-label="라이트/다크 전환" title="라이트/다크 전환"></button>
+  <div id="root" class="page"></div>
+
+  <script>
+    function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+    function proseHtml(l) {
+      const parts = (l.body || "").split("\n\n").map((p) => "<p>" + esc(p).replace(/\n/g, "<br/>") + "</p>").join("");
+      return '<div class="prose">' + parts + "</div>";
+    }
+
+    function characterHtml(l) {
+      const ab = (l.abilities || []).map((a) => '<div class="ability"><span class="dot">◆</span><span>' + esc(a) + "</span></div>").join("");
+      return (
+        '<div class="char-name">' + esc(l.name || "") + "</div>" +
+        '<div class="char-identity">' + esc(l.identity || "") + "</div>" +
+        '<div class="char-section-label">능력</div>' + ab +
+        (l.arc ? '<div class="char-arc"><b>서사 ·</b> ' + esc(l.arc) + "</div>" : "")
+      );
+    }
+
+    function gameHtml(l) {
+      const skills = (l.skills || [])
+        .map((s) => {
+          const pips = Array.from({ length: 5 }, (_, i) => '<span class="pip' + (i < s.level ? " on" : "") + '"></span>').join("");
+          return (
+            '<div class="skill"><div class="skill-head">' +
+            '<span class="skill-name">' + esc(s.name) + "</span>" +
+            '<span class="skill-lv">' + pips + "</span></div>" +
+            '<div class="skill-desc">' + esc(s.desc || "") + "</div></div>"
+          );
+        })
+        .join("");
+      const rows =
+        (l.passive ? '<div class="stat-row passive"><span class="k">패시브</span><span>' + esc(l.passive) + "</span></div>" : "") +
+        (l.weakness ? '<div class="stat-row weakness"><span class="k">약점</span><span>' + esc(l.weakness) + "</span></div>" : "") +
+        (l.ultimate ? '<div class="stat-row ultimate"><span class="k">궁극기</span><span>' + esc(l.ultimate) + "</span></div>" : "");
+      return (
+        (l.class ? '<div class="game-class">' + esc(l.class) + "</div>" : "") +
+        skills +
+        '<div class="stat-block">' + rows + "</div>"
+      );
+    }
+
+    function faqHtml(l) {
+      return (l.items || [])
+        .map((it) => '<div class="qa"><div class="qa-q"><span class="mark">Q</span>' + esc(it.q) + "</div><div class=\"qa-a\">" + esc(it.a) + "</div></div>")
+        .join("");
+    }
+
+    function quizHtml(l) {
+      const items = (l.items || [])
+        .map((it, qi) => {
+          const opts = it.options
+            .map((o, oi) => '<button class="qopt" data-qi="' + qi + '" data-oi="' + oi + '">' + esc(o) + "</button>")
+            .join("");
+          return (
+            '<div class="quiz-item" data-qi="' + qi + '">' +
+            '<div class="quiz-q"><span class="n">Q' + (qi + 1) + ".</span>" + esc(it.q) + "</div>" +
+            '<div class="quiz-opts">' + opts + "</div>" +
+            '<div class="quiz-explain" id="qx-' + qi + '" hidden><span class="lbl">해설</span><span></span></div>' +
+            "</div>"
+          );
+        })
+        .join("");
+      return '<div class="quiz-hint">먼저 답을 고른 뒤 정답을 확인하세요. 맞히려 애쓰는 그 순간이 학습입니다.</div>' + items;
+    }
+
+    function renderLens(l) {
+      switch (l.kind) {
+        case "character": return characterHtml(l);
+        case "game": return gameHtml(l);
+        case "faq": return faqHtml(l);
+        case "quiz": return quizHtml(l);
+        default: return proseHtml(l);
+      }
+    }
+
+    function wireQuiz(lens) {
+      document.querySelectorAll(".qopt").forEach((b) => {
+        b.addEventListener("click", () => {
+          const qi = +b.dataset.qi, oi = +b.dataset.oi;
+          const item = lens.items[qi];
+          document.querySelectorAll('.qopt[data-qi="' + qi + '"]').forEach((o) => {
+            o.disabled = true;
+            const ooi = +o.dataset.oi;
+            if (ooi === item.answer) o.classList.add("correct");
+            else if (ooi === oi) o.classList.add("wrong");
+          });
+          const x = document.getElementById("qx-" + qi);
+          x.querySelector("span:last-child").textContent = item.explain || "";
+          x.hidden = false;
+        });
+      });
+    }
+
+    function render(data) {
+      const m = data.meta || {};
+      const lenses = data.lenses || [];
+      if (!lenses.length) return renderError("lenses가 비어 있습니다.");
+
+      const tabs = lenses
+        .map((l, i) => '<button class="tab' + (i === 0 ? " active" : "") + '" data-i="' + i + '">' + (l.icon || "") + " " + esc(l.label) + "</button>")
+        .join("");
+
+      document.getElementById("root").innerHTML =
+        '<span class="doc-icon">🔍</span>' +
+        '<h1 class="title">' + esc(m.title || "문서 렌즈") + "</h1>" +
+        '<div class="src">' + (m.source_url ? '원문: <a href="' + esc(m.source_url) + '" target="_blank" rel="noopener">' + esc(m.source_url) + "</a>" : "") + (m.fetched_at ? " · " + esc(m.fetched_at) : "") + "</div>" +
+        (m.one_liner ? '<div class="oneliner"><span class="ic">📌</span><div>' + esc(m.one_liner) + "</div></div>" : "") +
+        '<div class="tabs">' + tabs + "</div>" +
+        '<div class="lens-body" id="lensBody"></div>' +
+        '<div class="footer"><span>같은 문서, 여러 렌즈로 읽기</span><span>doc-lenses · 단일 HTML 템플릿</span></div>';
+
+      const body = document.getElementById("lensBody");
+      function show(i) {
+        const l = lenses[i];
+        body.innerHTML = renderLens(l);
+        document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", +t.dataset.i === i));
+        if (l.kind === "quiz") wireQuiz(l);
+      }
+      document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => show(+t.dataset.i)));
+      show(0);
+    }
+
+    function renderError(msg) {
+      document.getElementById("root").innerHTML =
+        '<div class="error"><span class="doc-icon">🔍</span><h1 class="title" style="font-size:24px">문서를 불러오지 못했습니다</h1>' +
+        "<p style='margin-top:12px'>" + esc(msg) + "</p>" +
+        "<p style='margin-top:16px'>로컬에서 열 때는 정적 서버로 실행하세요:<br/><br/><code>python3 -m http.server 8080</code></p></div>";
+    }
+
+    function currentlyDark() {
+      const t = document.documentElement.getAttribute("data-theme");
+      if (t) return t === "dark";
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    }
+    function initTheme() {
+      const btn = document.getElementById("themeToggle");
+      let saved = null;
+      try { saved = localStorage.getItem("dl-theme"); } catch (e) {}
+      if (saved === "dark" || saved === "light") document.documentElement.setAttribute("data-theme", saved);
+      const sun = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+      const moon = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg>';
+      const sync = () => { btn.innerHTML = currentlyDark() ? sun : moon; };
+      sync();
+      btn.addEventListener("click", () => {
+        const next = currentlyDark() ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem("dl-theme", next); } catch (e) {}
+        sync();
+      });
+    }
+
+    async function boot() {
+      initTheme();
+      for (const path of ["./data/doc.json", "./data/sample.json"]) {
+        try {
+          const res = await fetch(path, { cache: "no-store" });
+          if (res.ok) { render(await res.json()); return; }
+        } catch (e) {}
+      }
+      renderError("data/doc.json 또는 data/sample.json을 찾을 수 없습니다.");
+    }
+    boot();
+  </script>
+</body>
+</html>
